@@ -13,7 +13,7 @@ COPY --chown=node:node apps/bot/package.json ./apps/bot/
 COPY --chown=node:node packages/shared/package.json ./packages/shared/
 RUN pnpm install --frozen-lockfile
 
-COPY --chown=node:node tsconfig.json ./
+COPY --chown=node:node tsconfig.json turbo.json ./
 COPY --chown=node:node apps ./apps
 COPY --chown=node:node packages ./packages
 
