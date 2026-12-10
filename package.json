@@ -12,8 +12,8 @@
     "prepare": "husky",
     "format": "prettier --write .",
     "turbo": "node --env-file-if-exists=.env.local --env-file-if-exists=.env node_modules/turbo/bin/turbo",
-    "dev": "pnpm turbo dev",
-    "start": "pnpm turbo start"
+    "dev": "pnpm turbo dev --log-prefix=none",
+    "start": "pnpm turbo start --log-prefix=none"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
