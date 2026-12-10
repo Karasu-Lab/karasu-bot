@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env ./src/app.ts",
-    "start": "tsx --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env ./src/app.ts"
+    "dev": "tsx watch ./src/app.ts",
+    "start": "tsx ./src/app.ts"
   },
   "dependencies": {
     "@elysiajs/node": "1",

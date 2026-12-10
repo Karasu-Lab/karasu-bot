@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env ./src/bot.ts",
-    "start": "tsx --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env ./src/bot.ts"
+    "dev": "tsx watch ./src/bot.ts",
+    "start": "tsx ./src/bot.ts"
   },
   "dependencies": {
     "@karasu-lab/discord-shared": "workspace:*",

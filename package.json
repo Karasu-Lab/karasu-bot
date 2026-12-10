@@ -11,6 +11,7 @@
   "scripts": {
     "prepare": "husky",
     "format": "prettier --write .",
+    "turbo": "node --env-file-if-exists=.env.local --env-file-if-exists=.env node_modules/turbo/bin/turbo",
     "dev": "concurrently -n api,bot \"pnpm --filter @karasu-lab/discord-bot-api dev\" \"pnpm --filter @karasu-lab/discord-bot dev\"",
     "start": "concurrently -n api,bot \"pnpm --filter @karasu-lab/discord-bot-api start\" \"pnpm --filter @karasu-lab/discord-bot start\""
   },
