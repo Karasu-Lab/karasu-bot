@@ -63,7 +63,7 @@ export class EventRegistry {
             { oldPresence, newPresence },
           );
         } catch (error) {
-          console.error(`Event "${eventId}" failed:`, error);
+          console.error(error);
         }
       }
     });

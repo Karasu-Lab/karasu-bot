@@ -84,7 +84,7 @@ export class CommandRegistry {
       try {
         await this.dispatch(interaction);
       } catch (error) {
-        console.error(`Command "${interaction.commandName}" failed:`, error);
+        console.error(error);
         const message = "An error occurred while executing the command.";
         if (interaction.replied || interaction.deferred) {
           await interaction.followUp({ content: message, ephemeral: true });

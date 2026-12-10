@@ -19,13 +19,9 @@ eventRegistry.attach(client);
 client.once(Events.ClientReady, async (ready) => {
   console.log(`Discord bot logged in as ${ready.user.tag}`);
 
-  try {
-    await eventRegistry.load();
-    await registry.load();
-    await registry.register(botEnv.BOT_TOKEN, ready.application.id);
-  } catch (error) {
-    console.error("Command registration failed:", error);
-  }
+  await eventRegistry.load();
+  await registry.load();
+  await registry.register(botEnv.BOT_TOKEN, ready.application.id);
 });
 
 createServer((_req, res) => {
@@ -35,6 +31,4 @@ createServer((_req, res) => {
   console.log(`Bot internal server on http://127.0.0.1:${botEnv.BOT_PORT}`);
 });
 
-client.login(botEnv.BOT_TOKEN).catch((error) => {
-  console.error("Discord bot login failed:", error);
-});
+await client.login(botEnv.BOT_TOKEN);
