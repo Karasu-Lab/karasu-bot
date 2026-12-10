@@ -31,6 +31,7 @@
             ];
 
             shellHook = ''
+              export D1_DRIVER=http
               export DOCKER_HOST="unix://''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/docker.sock"
 
               if [[ $- == *i* ]] && [ -z "''${DIRENV_DIR:-}" ]; then
