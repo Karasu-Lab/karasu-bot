@@ -6,6 +6,14 @@ inputs:
     description: Token to store
     required: false
     default: ""
+  cloudflare-api-token:
+    description: Cloudflare API token used by wrangler to reach D1
+    required: false
+    default: ""
+  cloudflare-account-id:
+    description: Cloudflare account ID used by wrangler to reach D1
+    required: false
+    default: ""
   deploy-host:
     required: true
   deploy-token:
@@ -16,18 +24,29 @@ inputs:
 runs:
   using: composite
   steps:
-    - if: ${{ inputs.bot-token != '' }}
-      shell: bash
+    - shell: bash
       env:
         BOT_TOKEN: ${{ inputs.bot-token }}
+        CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
         DEPLOY_HOST: ${{ inputs.deploy-host }}
         DEPLOY_TOKEN: ${{ inputs.deploy-token }}
         RESOURCE_UUID: ${{ inputs.resource-uuid }}
       run: |
-        jq -n --arg token "${BOT_TOKEN}" \
-          '{data: [{key: "BOT_TOKEN", value: $token, is_runtime: true, is_buildtime: false}]}' |
+        payload="$(jq -n \
+          --arg bot "${BOT_TOKEN}" \
+          --arg cf_token "${CLOUDFLARE_API_TOKEN}" \
+          --arg cf_account "${CLOUDFLARE_ACCOUNT_ID}" \
+          '{data: ([
+            {key: "BOT_TOKEN", value: $bot},
+            {key: "CLOUDFLARE_API_TOKEN", value: $cf_token},
+            {key: "CLOUDFLARE_ACCOUNT_ID", value: $cf_account}
+          ] | map(select(.value != "") | . + {is_runtime: true, is_buildtime: false}))}')"
+        if [ "$(jq '.data | length' <<<"${payload}")" -eq 0 ]; then
+          exit 0
+        fi
         curl --fail --silent --show-error --request PATCH \
           --header "Authorization: Bearer ${DEPLOY_TOKEN}" \
           --header "Content-Type: application/json" \
-          --data @- \
+          --data "${payload}" \
           "${DEPLOY_HOST}/api/v1/applications/${RESOURCE_UUID}/envs/bulk"

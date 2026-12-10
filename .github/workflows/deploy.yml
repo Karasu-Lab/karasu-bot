@@ -74,6 +74,8 @@ jobs:
       - uses: ./.github/actions/sync-bot-token
         with:
           bot-token: ${{ secrets.BOT_TOKEN }}
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
           deploy-token: ${{ secrets.DEPLOY_TOKEN }}
           resource-uuid: ${{ env.TARGET_UUID }}
@@ -88,6 +90,8 @@ jobs:
       - uses: ./.github/actions/sync-bot-token
         with:
           bot-token: ${{ secrets.BOT_TOKEN }}
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
           deploy-token: ${{ secrets.DEPLOY_TOKEN }}
           resource-uuid: ${{ env.TARGET_UUID }}
@@ -103,6 +107,8 @@ jobs:
       - uses: ./.github/actions/sync-bot-token
         with:
           bot-token: ${{ secrets.BOT_TOKEN }}
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
           deploy-token: ${{ secrets.DEPLOY_TOKEN }}
           resource-uuid: ${{ env.TARGET_UUID }}
