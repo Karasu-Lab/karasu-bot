@@ -1,5 +1,5 @@
 import { Elysia } from "elysia";
-import { toEnvelope } from "./envelope";
+import { toEnvelope } from "@/shared/envelope";
 
 const errorBody = (code: string | number, error: unknown) => ({
   code,

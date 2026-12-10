@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { Client, Events, GatewayIntentBits } from "discord.js";
-import { loadBotEnv } from "../env";
+import { loadBotEnv } from "@/bot/env";
 
 const botEnv = loadBotEnv();
 
