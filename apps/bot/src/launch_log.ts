@@ -16,9 +16,7 @@ export const sendLaunchLog = async (
 
   const embed = new EmbedBuilder()
     .setTitle("ログ")
-    .setDescription(
-      `起動が完了しました。\n\`-# コミットハッシュ：${COMMIT_HASH}\``,
-    )
+    .setDescription(`起動が完了しました。\n-# コミットハッシュ：${COMMIT_HASH}`)
     .setTimestamp();
 
   await channel.send({ embeds: [embed] });
