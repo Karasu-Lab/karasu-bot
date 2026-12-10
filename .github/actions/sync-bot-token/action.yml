@@ -14,6 +14,10 @@ inputs:
     description: Cloudflare account ID used by wrangler to reach D1
     required: false
     default: ""
+  cloudflare-env:
+    description: Wrangler environment (preview or production) selecting the D1 database
+    required: false
+    default: ""
   deploy-host:
     required: true
   deploy-token:
@@ -29,6 +33,7 @@ runs:
         BOT_TOKEN: ${{ inputs.bot-token }}
         CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
+        CLOUDFLARE_ENV: ${{ inputs.cloudflare-env }}
         DEPLOY_HOST: ${{ inputs.deploy-host }}
         DEPLOY_TOKEN: ${{ inputs.deploy-token }}
         RESOURCE_UUID: ${{ inputs.resource-uuid }}
@@ -37,10 +42,12 @@ runs:
           --arg bot "${BOT_TOKEN}" \
           --arg cf_token "${CLOUDFLARE_API_TOKEN}" \
           --arg cf_account "${CLOUDFLARE_ACCOUNT_ID}" \
+          --arg cf_env "${CLOUDFLARE_ENV}" \
           '{data: ([
             {key: "BOT_TOKEN", value: $bot},
             {key: "CLOUDFLARE_API_TOKEN", value: $cf_token},
-            {key: "CLOUDFLARE_ACCOUNT_ID", value: $cf_account}
+            {key: "CLOUDFLARE_ACCOUNT_ID", value: $cf_account},
+            {key: "CLOUDFLARE_ENV", value: $cf_env}
           ] | map(select(.value != "") | . + {is_runtime: true, is_buildtime: false}))}')"
         if [ "$(jq '.data | length' <<<"${payload}")" -eq 0 ]; then
           exit 0

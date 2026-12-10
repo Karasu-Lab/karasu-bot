@@ -10,4 +10,26 @@
       "database_id": "00000000-0000-0000-0000-000000000000",
     },
   ],
+  "env": {
+    "preview": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "dev-discord-bot",
+          "database_id": "979925c9-2afa-4fc4-9215-75f0a31c1e73",
+          "remote": true,
+        },
+      ],
+    },
+    "production": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "discord-bot",
+          "database_id": "c28bc934-55dc-4155-b9e7-64a5f43eb1f7",
+          "remote": true,
+        },
+      ],
+    },
+  },
 }

@@ -30,6 +30,7 @@ const createWranglerDatabase = async (): Promise<Database> => {
     persist: {
       path: fileURLToPath(new URL("../../.wrangler/state", import.meta.url)),
     },
+    environment: env.CLOUDFLARE_ENV,
     remoteBindings: env.D1_REMOTE,
   });
   process.once("exit", () => void proxy.dispose());
