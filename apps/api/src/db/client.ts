@@ -23,10 +23,60 @@ const createGatewayDatabase = (): Database =>
     return gatewayResponse.parse(await response.json());
   });
 
+const wranglerConfigPath = fileURLToPath(
+  new URL("../../wrangler.jsonc", import.meta.url),
+);
+
+const restResponse = z.object({
+  success: z.boolean(),
+  errors: z.array(z.unknown()),
+  result: z.array(
+    z.object({
+      success: z.boolean(),
+      results: z.object({ rows: z.array(z.array(z.unknown())) }),
+    }),
+  ),
+});
+
+const createRestDatabase = async (
+  environment: string,
+  accountId: string,
+  apiToken: string,
+): Promise<Database> => {
+  const { unstable_readConfig } = await import("wrangler");
+  const databaseId = unstable_readConfig(
+    { config: wranglerConfigPath, env: environment },
+    {},
+  ).d1_databases[0]?.database_id;
+  if (!databaseId) {
+    throw new Error(`No D1 database configured for "${environment}"`);
+  }
+
+  const url = `${env.CLOUDFLARE_API_BASE_URL}/accounts/${accountId}/d1/database/${databaseId}/raw`;
+
+  return drizzleProxy(async (sql, params, method) => {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${apiToken}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ sql, params }),
+    });
+    const body = restResponse.parse(await response.json());
+    if (!body.success) {
+      throw body.errors;
+    }
+    const rows = body.result[0]?.results.rows ?? [];
+    if (method === "run") return { rows: [] };
+    return { rows: method === "get" ? (rows[0] ?? []) : rows };
+  });
+};
+
 const createWranglerDatabase = async (): Promise<Database> => {
   const { getPlatformProxy } = await import("wrangler");
   const proxy = await getPlatformProxy<{ DB: D1Database }>({
-    configPath: fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url)),
+    configPath: wranglerConfigPath,
     persist: {
       path: fileURLToPath(new URL("../../.wrangler/state", import.meta.url)),
     },
@@ -38,7 +88,23 @@ const createWranglerDatabase = async (): Promise<Database> => {
   return drizzleD1(proxy.env.DB as never);
 };
 
-export const db: Database =
-  env.D1_DRIVER === "wrangler"
-    ? await createWranglerDatabase()
-    : createGatewayDatabase();
+const createDatabase = async (): Promise<Database> => {
+  if (env.D1_DRIVER !== "wrangler") return createGatewayDatabase();
+
+  if (env.D1_REMOTE && env.CLOUDFLARE_ENV) {
+    if (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN) {
+      throw new Error(
+        "CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required for remote D1",
+      );
+    }
+    return createRestDatabase(
+      env.CLOUDFLARE_ENV,
+      env.CLOUDFLARE_ACCOUNT_ID,
+      env.CLOUDFLARE_API_TOKEN,
+    );
+  }
+
+  return createWranglerDatabase();
+};
+
+export const db: Database = await createDatabase();
