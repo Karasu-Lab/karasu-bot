@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "karasu-bot-d1-gateway",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "karasu-bot",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
+  ],
+}

@@ -6,6 +6,7 @@ import {
   REST,
   Routes,
 } from "discord.js";
+import { parsePaginationId } from "@/bot/api/pagination";
 import type { ICommand } from "@/bot/types/command";
 import { createCommandContext } from "@/bot/types/context";
 
@@ -55,6 +56,7 @@ export class CommandRegistry {
     const body = [...this.commands].map(([id, command]) => ({
       name: id,
       description: command.description ?? this.config.defaultDescription,
+      options: command.options,
     }));
 
     const rest = new REST().setToken(token);
@@ -71,6 +73,12 @@ export class CommandRegistry {
 
   attach(client: Client): void {
     client.on("interactionCreate", async (interaction) => {
+      if (interaction.isButton()) {
+        const { commandId } = parsePaginationId(interaction.customId);
+        await this.commands.get(commandId)?.onButton?.(interaction);
+        return;
+      }
+
       if (!interaction.isChatInputCommand()) return;
 
       try {

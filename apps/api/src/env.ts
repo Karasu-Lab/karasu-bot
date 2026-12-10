@@ -4,6 +4,12 @@ import { parseEnv, port } from "@/shared/env";
 const apiSchema = z.object({
   PORT: port.default(3000),
   BOT_PORT: port.default(8081),
+  D1_DRIVER: z.enum(["http", "wrangler"]).default("http"),
+  D1_GATEWAY_URL: z.url().default("http://127.0.0.1:8787"),
+  D1_REMOTE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
   COMMIT_HASH: z
     .string()
     .regex(

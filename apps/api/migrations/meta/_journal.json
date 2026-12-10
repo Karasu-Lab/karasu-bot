@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796867819351,
+      "tag": "0000_abandoned_nitro",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796868147492,
+      "tag": "0001_brainy_young_avengers",
+      "breakpoints": true
+    }
+  ]
+}
