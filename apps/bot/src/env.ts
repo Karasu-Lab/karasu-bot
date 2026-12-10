@@ -2,10 +2,17 @@ import { config } from "dotenv";
 import { z } from "zod";
 import { parseEnv, port } from "@/shared/env";
 
-const botSchema = z.object({
-  BOT_PORT: port.default(8081),
-  BOT_TOKEN: z.string().min(1),
-});
+const botSchema = z
+  .object({
+    PORT: port.default(3000),
+    BOT_PORT: port.default(8081),
+    BOT_TOKEN: z.string().min(1),
+    API_URL: z.url().optional(),
+  })
+  .transform(({ PORT, API_URL, ...rest }) => ({
+    ...rest,
+    API_URL: API_URL ?? `http://127.0.0.1:${PORT}`,
+  }));
 
 export const loadBotEnv = () => {
   config({ path: ".env.local", quiet: true });

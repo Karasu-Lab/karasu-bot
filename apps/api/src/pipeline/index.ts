@@ -18,6 +18,8 @@ export const pipeline = new Elysia({ name: "pipeline" })
     else if (typeof set.status !== "number" || set.status < 400)
       set.status = 500;
 
+    console.error(error);
+
     return errorBody(code, error);
   })
   .mapResponse({ as: "global" }, ({ response, set }) => {

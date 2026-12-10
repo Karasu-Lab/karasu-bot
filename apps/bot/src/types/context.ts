@@ -1,4 +1,4 @@
-import type { ChatInputCommandInteraction } from "discord.js";
+import type { ChatInputCommandInteraction, Presence } from "discord.js";
 
 export interface CommandContext {
   commandId: string;
@@ -18,5 +18,25 @@ export function createCommandContext(
     userTag: interaction.user.tag,
     guildId: interaction.guildId,
     channelId: interaction.channelId,
+  };
+}
+
+export interface EventContext {
+  eventId: string;
+  userId: string;
+  userTag: string | null;
+  guildId: string;
+}
+
+export function createEventContext(
+  eventId: string,
+  guildId: string,
+  presence: Presence,
+): EventContext {
+  return {
+    eventId,
+    userId: presence.userId,
+    userTag: presence.user?.tag ?? null,
+    guildId,
   };
 }

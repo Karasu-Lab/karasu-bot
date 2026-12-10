@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+state="$root/apps/api/.wrangler/d1-local"
+clients="$state/clients"
+interval=5
+max_restarts=5
+
+mkdir -p "$clients"
+
+is_alive() {
+  kill -0 "$1" 2>/dev/null
+}
+
+prune_clients() {
+  local file
+  for file in "$clients"/*; do
+    [ -e "$file" ] || continue
+    is_alive "$(basename "$file")" || rm -f "$file"
+  done
+}
+
+count_clients() {
+  find "$clients" -mindepth 1 -maxdepth 1 | wc -l
+}
+
+d1_running() {
+  [ -f "$state/d1.pid" ] && is_alive "$(cat "$state/d1.pid")"
+}
+
+start_d1() {
+  cd "$root"
+  setsid pnpm --filter @karasu-lab/discord-bot-api d1:dev \
+    >"$state/d1.log" 2>&1 &
+  echo $! >"$state/d1.pid"
+}
+
+stop_d1() {
+  d1_running || return 0
+  kill -- "-$(cat "$state/d1.pid")" 2>/dev/null || true
+  rm -f "$state/d1.pid"
+}
+
+watch() {
+  exec 9>"$state/watch.lock"
+  flock -n 9 || exit 0
+
+  local restarts=0
+
+  while true; do
+    prune_clients
+    if [ "$(count_clients)" -eq 0 ]; then
+      stop_d1
+      exit 0
+    fi
+    if ! d1_running; then
+      if [ "$restarts" -ge "$max_restarts" ]; then
+        echo "d1-local: giving up after $max_restarts restarts" >>"$state/d1.log"
+        exit 1
+      fi
+      restarts=$((restarts + 1))
+      start_d1
+    fi
+    sleep "$interval"
+  done
+}
+
+case "${1:-}" in
+  register)
+    touch "$clients/${2:?pid required}"
+    setsid nohup "${BASH_SOURCE[0]}" watch >/dev/null 2>&1 &
+    ;;
+  watch)
+    watch
+    ;;
+  stop)
+    rm -f "$clients"/*
+    stop_d1
+    ;;
+  *)
+    echo "usage: d1-local {register <pid>|stop}" >&2
+    exit 1
+    ;;
+esac

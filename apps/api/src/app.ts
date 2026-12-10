@@ -3,12 +3,23 @@ import { node } from "@elysiajs/node";
 import { env } from "@/api/env";
 import { pipeline } from "@/api/pipeline";
 import { healthCheck } from "@/api/api/v1/health-check";
+import { gameActivityEventsRoute } from "@/api/api/v1/game-activity-events";
+import { gamePlaytimeRankingRoute } from "@/api/api/v1/game-playtime-ranking";
+import { gamesRoute } from "@/api/api/v1/games";
 import { version } from "@/api/api/version";
 
 new Elysia({ adapter: node() })
   .use(pipeline)
   .group("/api", (api) =>
-    api.use(version).group("/v1", (v1) => v1.use(healthCheck)),
+    api
+      .use(version)
+      .group("/v1", (v1) =>
+        v1
+          .use(healthCheck)
+          .use(gameActivityEventsRoute())
+          .use(gamesRoute())
+          .use(gamePlaytimeRankingRoute()),
+      ),
   )
   .listen(env.PORT);
 
