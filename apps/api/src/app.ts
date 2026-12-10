@@ -1,9 +1,9 @@
 import { Elysia } from "elysia";
 import { node } from "@elysiajs/node";
-import { env } from "./env";
-import { pipeline } from "./pipeline";
-import { healthCheck } from "./api/v1/health-check";
-import { version } from "./api/version";
+import { env } from "@/api/env";
+import { pipeline } from "@/api/pipeline";
+import { healthCheck } from "@/api/api/v1/health-check";
+import { version } from "@/api/api/version";
 
 new Elysia({ adapter: node() })
   .use(pipeline)

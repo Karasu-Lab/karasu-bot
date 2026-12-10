@@ -1,5 +1,5 @@
 import { Elysia } from "elysia";
-import { env } from "../../env";
+import { env } from "@/api/env";
 
 const isBotOnline = async () => {
   try {
