@@ -1,13 +1,24 @@
 import { createServer } from "node:http";
 import { Client, Events, GatewayIntentBits } from "discord.js";
+import { CommandRegistry } from "@/bot/command_registry";
 import { loadBotEnv } from "@/bot/env";
 
 const botEnv = loadBotEnv();
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
-client.once(Events.ClientReady, (ready) => {
+const registry = new CommandRegistry();
+registry.attach(client);
+
+client.once(Events.ClientReady, async (ready) => {
   console.log(`Discord bot logged in as ${ready.user.tag}`);
+
+  try {
+    await registry.load();
+    await registry.register(botEnv.BOT_TOKEN, ready.application.id);
+  } catch (error) {
+    console.error("Command registration failed:", error);
+  }
 });
 
 createServer((_req, res) => {
