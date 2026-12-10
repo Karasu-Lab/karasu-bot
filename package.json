@@ -10,8 +10,10 @@
   },
   "scripts": {
     "prepare": "husky",
-    "dev": "concurrently -n api,bot \"pnpm --filter @karasu-lab/discord-bot-api dev\" \"pnpm --filter @karasu-lab/discord-bot dev\"",
-    "start": "concurrently -n api,bot \"pnpm --filter @karasu-lab/discord-bot-api start\" \"pnpm --filter @karasu-lab/discord-bot start\""
+    "format": "prettier --write .",
+    "turbo": "node --env-file-if-exists=.env.local --env-file-if-exists=.env node_modules/turbo/bin/turbo",
+    "dev": "pnpm turbo dev",
+    "start": "pnpm turbo start"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
