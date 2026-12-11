@@ -41,8 +41,11 @@ export default class GameRecordCommand implements ICommand {
 
     const [game] = games;
     const embed = new EmbedBuilder()
-      .setTitle(`${game.title} - Playtime Ranking`)
-      .setDescription(await getPlaytimeRanking(game.id, limit));
+      .setTitle(`${game.fallback?.title ?? game.title} - Playtime Ranking`)
+      .setDescription(
+        (await getPlaytimeRanking(game.id, limit)) ||
+          "No playtime recorded yet.",
+      );
 
     if (game.iconUrl) embed.setThumbnail(game.iconUrl);
 
@@ -69,13 +72,16 @@ export default class GameRecordCommand implements ICommand {
     pageSize: number,
     limit: number | undefined,
   ): Promise<BaseMessageOptions> {
+    const games = await getGames();
+    const rankings = await Promise.all(
+      games.map((game) => getPlaytimeRanking(game.id, limit)),
+    );
     const { items, page, totalPages } = paginate(
-      await getGames(),
+      games.flatMap((game, index) =>
+        rankings[index] ? [{ game, ranking: rankings[index] }] : [],
+      ),
       requestedPage,
       pageSize,
-    );
-    const rankings = await Promise.all(
-      items.map((game) => getPlaytimeRanking(game.id, limit)),
     );
 
     const embed = new EmbedBuilder()
@@ -86,9 +92,9 @@ export default class GameRecordCommand implements ICommand {
       embed.setDescription("No games recorded yet.");
     } else {
       embed.addFields(
-        items.map((game, index) => ({
-          name: game.title,
-          value: rankings[index],
+        items.map(({ game, ranking }) => ({
+          name: game.fallback?.title ?? game.title,
+          value: ranking,
         })),
       );
     }

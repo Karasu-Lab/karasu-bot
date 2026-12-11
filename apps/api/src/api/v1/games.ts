@@ -40,13 +40,16 @@ export function gamesRoute() {
             isNull(games.deletedAt),
             query.id === undefined ? undefined : eq(games.id, query.id),
             query.name === undefined
-              ? eq(gameMetadatas.language, primary)
+              ? undefined
               : query.match === "exact"
                 ? sql`lower(${gameMetadatas.title}) = lower(${query.name})`
                 : sql`instr(lower(${gameMetadatas.title}), lower(${query.name})) > 0`,
           ),
         )
-        .orderBy(gameMetadatas.title);
+        .orderBy(
+          sql`${gameMetadatas.language} = ${primary} desc`,
+          gameMetadatas.title,
+        );
 
       return [...new Map(found.map((row) => [row.id, row])).values()].map(
         ({ fallbackLanguage, fallbackTitle, ...game }) => ({

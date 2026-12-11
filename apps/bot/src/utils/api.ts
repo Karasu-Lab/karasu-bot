@@ -55,14 +55,12 @@ export async function getPlaytimeRanking(
     playtimeRankingResponseSchema(),
   );
 
-  return (
-    ranking
-      .map(
-        (entry, index) =>
-          `${index + 1}. <@${entry.userId}> - ${formatPlaytime(entry.totalSeconds)}`,
-      )
-      .join("\n") || "No playtime recorded yet."
-  );
+  return ranking
+    .map(
+      (entry, index) =>
+        `${index + 1}. <@${entry.userId}> - ${formatPlaytime(entry.totalSeconds)}`,
+    )
+    .join("\n");
 }
 
 export async function postGameActivityEvent(
