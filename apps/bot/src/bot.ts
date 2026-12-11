@@ -23,7 +23,7 @@ client.once(Events.ClientReady, async (ready) => {
   await eventRegistry.load();
   await registry.load();
   await registry.register(botEnv.BOT_TOKEN, ready.application.id);
-  await sendLaunchLog(client, botEnv);
+  await sendLaunchLog(botEnv);
 });
 
 createServer((_req, res) => {

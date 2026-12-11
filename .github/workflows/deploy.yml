@@ -78,8 +78,7 @@ jobs:
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           cloudflare-env: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
-          guild-id: ${{ vars.GUILD_ID }}
-          launch-log-channel-id: ${{ vars.LAUNCH_LOG_CHANNEL_ID }}
+          log-webhook: ${{ secrets.LOG_WEBHOOK }}
           igdb-client-id: ${{ vars.IGDB_CLIENT_ID }}
           igdb-client-secret: ${{ secrets.IGDB_CLIENT_SECRET }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
@@ -99,8 +98,7 @@ jobs:
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           cloudflare-env: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
-          guild-id: ${{ vars.GUILD_ID }}
-          launch-log-channel-id: ${{ vars.LAUNCH_LOG_CHANNEL_ID }}
+          log-webhook: ${{ secrets.LOG_WEBHOOK }}
           igdb-client-id: ${{ vars.IGDB_CLIENT_ID }}
           igdb-client-secret: ${{ secrets.IGDB_CLIENT_SECRET }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
@@ -121,8 +119,7 @@ jobs:
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           cloudflare-env: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
-          guild-id: ${{ vars.GUILD_ID }}
-          launch-log-channel-id: ${{ vars.LAUNCH_LOG_CHANNEL_ID }}
+          log-webhook: ${{ secrets.LOG_WEBHOOK }}
           igdb-client-id: ${{ vars.IGDB_CLIENT_ID }}
           igdb-client-secret: ${{ secrets.IGDB_CLIENT_SECRET }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
