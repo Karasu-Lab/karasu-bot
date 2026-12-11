@@ -1,13 +1,25 @@
+import { and, desc, eq } from "drizzle-orm";
 import { Elysia } from "elysia";
 import { db } from "@/api/db/client";
-import { gameActivityEvents, games } from "@/api/db/schema";
-import { gameActivityEventRequestSchema } from "@/shared/game-activity";
+import {
+  activityLogs,
+  gameActivityEvents,
+  gamePlayRecords,
+  games,
+} from "@/api/db/schema";
+import { fillMissingMetadata } from "@/api/igdb";
+import {
+  GameActivityEventType,
+  gameActivityEventRequestSchema,
+} from "@/shared/game-activity";
 
 export function gameActivityEventsRoute() {
   return new Elysia().post(
     "/game-activity-events",
     async ({ body, set }) => {
       const now = new Date();
+
+      await db.insert(activityLogs).values({ context: body, createdAt: now });
 
       const [game] = await db
         .insert(games)
@@ -28,7 +40,26 @@ export function gameActivityEventsRoute() {
             updatedAt: now,
           },
         })
-        .returning({ id: games.id });
+        .returning({
+          id: games.id,
+          iconUrl: games.iconUrl,
+          description: games.description,
+        });
+
+      const [previous] =
+        body.eventType === GameActivityEventType.END
+          ? await db
+              .select()
+              .from(gameActivityEvents)
+              .where(
+                and(
+                  eq(gameActivityEvents.userId, body.userId),
+                  eq(gameActivityEvents.gameId, game.id),
+                ),
+              )
+              .orderBy(desc(gameActivityEvents.createdAt))
+              .limit(1)
+          : [];
 
       await db.insert(gameActivityEvents).values({
         userId: body.userId,
@@ -36,6 +67,19 @@ export function gameActivityEventsRoute() {
         eventType: body.eventType,
         createdAt: now,
       });
+
+      if (previous?.eventType === GameActivityEventType.START) {
+        await db.insert(gamePlayRecords).values({
+          gameId: game.id,
+          userId: body.userId,
+          playSeconds: Math.floor(
+            (now.getTime() - previous.createdAt.getTime()) / 1000,
+          ),
+          createdAt: now,
+        });
+      }
+
+      await fillMissingMetadata({ ...game, title: body.title });
 
       set.status = 201;
       return {

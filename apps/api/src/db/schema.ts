@@ -38,3 +38,23 @@ export const gameActivityEvents = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.createdAt] })],
 );
+
+export const activityLogs = sqliteTable("activity_log", {
+  id: text("id").primaryKey().$defaultFn(createId),
+  context: text("context", { mode: "json" }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export const gamePlayRecords = sqliteTable("game_play_record", {
+  id: text("id").primaryKey().$defaultFn(createId),
+  gameId: text("game_id")
+    .notNull()
+    .references(() => games.id),
+  userId: text("user_id").notNull(),
+  playSeconds: integer("play_seconds").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});

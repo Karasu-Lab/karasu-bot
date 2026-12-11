@@ -11,13 +11,13 @@ export function playingGames(
   const games = new Map<string, PlayingGame>();
 
   for (const activity of presence?.activities ?? []) {
-    if (activity.type !== ActivityType.Playing || !activity.applicationId) {
+    if (activity.type === ActivityType.Custom) continue;
+    if (!activity.applicationId && activity.type !== ActivityType.Playing) {
       continue;
     }
-    games.set(activity.applicationId, {
-      discordGameId: activity.applicationId,
-      title: activity.name,
-    });
+
+    const discordGameId = activity.applicationId ?? activity.name;
+    games.set(discordGameId, { discordGameId, title: activity.name });
   }
 
   return games;

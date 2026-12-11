@@ -14,8 +14,15 @@ export function gamesResponseSchema() {
   return z.array(gameSummarySchema());
 }
 
+export function playtimeRankingEntrySchema() {
+  return z.object({
+    userId: z.string().min(1),
+    totalSeconds: z.number().int().nonnegative(),
+  });
+}
+
 export function playtimeRankingResponseSchema() {
-  return z.object({ message: z.string() });
+  return z.array(playtimeRankingEntrySchema());
 }
 
 export type GameSummary = z.infer<ReturnType<typeof gameSummarySchema>>;

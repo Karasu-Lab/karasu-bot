@@ -19,6 +19,6 @@ export const healthCheck = new Elysia().get(
     const online = await isBotOnline();
     if (!online) set.status = 503;
 
-    return { status: online ? "healthy" : "unhealthy" };
+    return { online };
   },
 );
