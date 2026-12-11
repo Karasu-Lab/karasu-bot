@@ -25,15 +25,24 @@ async function getApi<T extends z.ZodType>(
   return schema.parse(envelope.data);
 }
 
-export function getGames(): Promise<GameSummary[]> {
-  return getApi("/api/v1/games", gamesResponseSchema());
+export function getGames(
+  filter: { id?: string; name?: string; match?: "exact" | "partial" } = {},
+): Promise<GameSummary[]> {
+  const url = new URL("/api/v1/games", "http://localhost");
+  for (const [key, value] of Object.entries(filter)) {
+    if (value !== undefined) url.searchParams.set(key, value);
+  }
+  return getApi(`${url.pathname}${url.search}`, gamesResponseSchema());
 }
 
 function formatPlaytime(seconds: number): string {
-  const totalMinutes = Math.floor(seconds / 60);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const rest = seconds % 60;
+
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  if (minutes > 0) return `${minutes}m ${rest}s`;
+  return `${rest}s`;
 }
 
 export async function getPlaytimeRanking(
@@ -46,14 +55,12 @@ export async function getPlaytimeRanking(
     playtimeRankingResponseSchema(),
   );
 
-  return (
-    ranking
-      .map(
-        (entry, index) =>
-          `${index + 1}. <@${entry.userId}> - ${formatPlaytime(entry.totalSeconds)}`,
-      )
-      .join("\n") || "No playtime recorded yet."
-  );
+  return ranking
+    .map(
+      (entry, index) =>
+        `${index + 1}. <@${entry.userId}> - ${formatPlaytime(entry.totalSeconds)}`,
+    )
+    .join("\n");
 }
 
 export async function postGameActivityEvent(

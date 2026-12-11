@@ -1,0 +1,2 @@
+DELETE FROM `game_metadatas` WHERE `game_id` IN (SELECT `id` FROM `games` WHERE `discord_game_id` IS NULL AND NOT EXISTS (SELECT 1 FROM `game_activity_events` WHERE `game_id` = `games`.`id`) AND NOT EXISTS (SELECT 1 FROM `game_play_record` WHERE `game_id` = `games`.`id`));--> statement-breakpoint
+DELETE FROM `games` WHERE `discord_game_id` IS NULL AND NOT EXISTS (SELECT 1 FROM `game_activity_events` WHERE `game_id` = `games`.`id`) AND NOT EXISTS (SELECT 1 FROM `game_play_record` WHERE `game_id` = `games`.`id`);

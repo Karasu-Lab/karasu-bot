@@ -1,76 +1,38 @@
-import {
-  ApplicationCommandOptionType,
-  type ChatInputCommandInteraction,
-  EmbedBuilder,
-} from "discord.js";
-import type { ICommand } from "@/bot/types/command";
+import { type ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import type { GameFilterResult, ICommand } from "@/bot/types/command";
 import type { CommandContext } from "@/bot/types/context";
-import { getGames } from "@/bot/utils/api";
+import { gameFilter, gameFilterOptions } from "@/bot/utils/game_filter";
 
 export default class GameInfoCommand implements ICommand {
   description = "Shows the information of a game";
-  options = [
-    {
-      name: "gameid",
-      description: "The ID of the game",
-      type: ApplicationCommandOptionType.String as const,
-      required: false as const,
-    },
-    {
-      name: "gamename",
-      description: "The exact name of the game",
-      type: ApplicationCommandOptionType.String as const,
-      required: false as const,
-    },
-  ];
+  options = gameFilterOptions;
 
+  @gameFilter({ required: true, partial: false })
   async exec(
     _context: CommandContext,
     interaction: ChatInputCommandInteraction,
+    { games }: GameFilterResult,
   ): Promise<void> {
-    await interaction.deferReply();
-
-    const gameId = interaction.options.getString("gameid");
-    const gameName = interaction.options.getString("gamename");
-
-    if (gameId === null && gameName === null) {
-      await interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setTitle("Game not specified")
-            .setDescription("Specify either gameid or gamename."),
-        ],
-      });
-      return;
-    }
-
-    const game = (await getGames()).find(
-      (candidate) =>
-        (gameId === null || candidate.id === gameId) &&
-        (gameName === null || candidate.title === gameName),
-    );
-
-    if (!game) {
-      await interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setTitle("Game not found")
-            .setDescription(
-              `No recorded game matches "${gameId ?? gameName}".`,
-            ),
-        ],
-      });
-      return;
-    }
+    const [game] = games;
 
     const embed = new EmbedBuilder()
       .setAuthor({ name: game.title, iconURL: game.iconUrl ?? undefined })
       .setTitle("Game Info")
       .addFields(
         { name: "ID", value: game.id },
-        { name: "Discord Game ID", value: game.discordGameId },
+        { name: "Language", value: game.language },
       );
 
+    if (game.fallback && game.fallback.language !== game.language) {
+      embed.addFields({
+        name: `Title (${game.fallback.language})`,
+        value: game.fallback.title,
+      });
+    }
+
+    if (game.discordGameId) {
+      embed.addFields({ name: "Discord Game ID", value: game.discordGameId });
+    }
     if (game.description) embed.setDescription(game.description);
 
     await interaction.editReply({ embeds: [embed] });
