@@ -2,8 +2,6 @@ import { config } from "dotenv";
 import { z } from "zod";
 import { parseEnv, port } from "@/shared/env";
 
-const snowflake = z.string().regex(/^\d{17,20}$/, "must be a Discord ID");
-
 const botSchema = z
   .object({
     PORT: port.default(3000),
@@ -17,8 +15,7 @@ const botSchema = z
         "must be a git commit hash or 'unknown'",
       )
       .default("unknown"),
-    GUILD_ID: snowflake.default("1146910029929250918"),
-    LAUNCH_LOG_CHANNEL_ID: snowflake.default("1574678789596651540"),
+    LOG_WEBHOOK: z.url().optional(),
   })
   .transform(({ PORT, API_URL, ...rest }) => ({
     ...rest,
