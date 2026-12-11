@@ -1,0 +1,65 @@
+{
+  "registry": {
+    "defaultDescription": "No description provided"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "launchLog": {
+    "title": "Log",
+    "description": "Startup completed.\n-# Commit hash: {{commitHash}}"
+  },
+  "ranking": {
+    "empty": "No playtime recorded yet."
+  },
+  "gameFilter": {
+    "options": {
+      "gameId": "The ID of the game",
+      "gameName": "The name of the game in any language"
+    },
+    "notSpecified": {
+      "title": "Game not specified",
+      "description": "Specify either gameid or gamename."
+    },
+    "notFound": {
+      "title": "Game not found",
+      "description": "No recorded game matches \"{{query}}\"."
+    }
+  },
+  "commands": {
+    "ping": {
+      "description": "Replies with Pong!",
+      "reply": "Pong!"
+    },
+    "games": {
+      "description": "Lists the recorded games",
+      "limit": "The number of entries to show",
+      "title": "Games",
+      "empty": "No games recorded yet.",
+      "count": "{{count}} games"
+    },
+    "gameInfo": {
+      "description": "Shows the information of a game",
+      "title": "Game Info",
+      "id": "ID",
+      "language": "Language",
+      "discordGameId": "Discord Game ID",
+      "fallbackTitle": "Title ({{language}})"
+    },
+    "gameRecord": {
+      "description": "Shows the playtime ranking of the recorded games",
+      "limit": "The number of ranking entries per game",
+      "pageSize": "The number of games per page",
+      "title": "Game Records",
+      "empty": "No games recorded yet.",
+      "rankingTitle": "{{title}} - Playtime Ranking",
+      "footer": "Page {{page}} / {{totalPages}}"
+    },
+    "config": {
+      "description": "Changes your settings",
+      "language": "The language used by the bot and the API",
+      "updated": "The language was set to {{language}}."
+    }
+  }
+}

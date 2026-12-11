@@ -9,6 +9,8 @@ import {
 import { parsePaginationId } from "@/bot/api/pagination";
 import type { ICommand } from "@/bot/types/command";
 import { createCommandContext } from "@/bot/types/context";
+import { languageStorage, t } from "@/bot/i18n";
+import { getUserConfig } from "@/bot/utils/api";
 
 export class CommandRegistryConfig {
   readonly commandsDir: URL;
@@ -20,7 +22,7 @@ export class CommandRegistryConfig {
     this.commandsDir =
       options.commandsDir ?? new URL("./commands/", import.meta.url);
     this.defaultDescription =
-      options.defaultDescription ?? "No description provided";
+      options.defaultDescription ?? t("registry.defaultDescription");
   }
 }
 
@@ -68,14 +70,20 @@ export class CommandRegistry {
     if (!command) return;
 
     const context = createCommandContext(interaction.commandName, interaction);
-    await command.exec(context, interaction);
+    const { language } = await getUserConfig(context.userId);
+    await languageStorage.run(language, () =>
+      command.exec(context, interaction),
+    );
   }
 
   attach(client: Client): void {
     client.on("interactionCreate", async (interaction) => {
       if (interaction.isButton()) {
         const { commandId } = parsePaginationId(interaction.customId);
-        await this.commands.get(commandId)?.onButton?.(interaction);
+        const { language } = await getUserConfig(interaction.user.id);
+        await languageStorage.run(language, async () => {
+          await this.commands.get(commandId)?.onButton?.(interaction);
+        });
         return;
       }
 

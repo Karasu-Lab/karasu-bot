@@ -1,0 +1,65 @@
+{
+  "registry": {
+    "defaultDescription": "説明はありません"
+  },
+  "pagination": {
+    "previous": "前へ",
+    "next": "次へ"
+  },
+  "launchLog": {
+    "title": "ログ",
+    "description": "起動が完了しました。\n-# コミットハッシュ：{{commitHash}}"
+  },
+  "ranking": {
+    "empty": "プレイ時間はまだ記録されていません。"
+  },
+  "gameFilter": {
+    "options": {
+      "gameId": "ゲームのID",
+      "gameName": "任意の言語でのゲーム名"
+    },
+    "notSpecified": {
+      "title": "ゲームが指定されていません",
+      "description": "gameid か gamename のどちらかを指定してください。"
+    },
+    "notFound": {
+      "title": "ゲームが見つかりません",
+      "description": "「{{query}}」に一致する記録済みのゲームはありません。"
+    }
+  },
+  "commands": {
+    "ping": {
+      "description": "Pong! と返信します",
+      "reply": "Pong!"
+    },
+    "games": {
+      "description": "記録されているゲームを一覧表示します",
+      "limit": "表示する件数",
+      "title": "ゲーム",
+      "empty": "記録されているゲームはまだありません。",
+      "count": "{{count}} 件のゲーム"
+    },
+    "gameInfo": {
+      "description": "ゲームの情報を表示します",
+      "title": "ゲーム情報",
+      "id": "ID",
+      "language": "言語",
+      "discordGameId": "Discord ゲーム ID",
+      "fallbackTitle": "タイトル（{{language}}）"
+    },
+    "gameRecord": {
+      "description": "記録されているゲームのプレイ時間ランキングを表示します",
+      "limit": "ゲームごとのランキングの件数",
+      "pageSize": "1 ページあたりのゲーム数",
+      "title": "ゲーム記録",
+      "empty": "記録されているゲームはまだありません。",
+      "rankingTitle": "{{title}} - プレイ時間ランキング",
+      "footer": "{{page}} / {{totalPages}} ページ"
+    },
+    "config": {
+      "description": "設定を変更します",
+      "language": "ボットと API で使う言語",
+      "updated": "言語を {{language}} に設定しました。"
+    }
+  }
+}

@@ -64,6 +64,13 @@
       "when": 1796958886382,
       "tag": "0008_remove_per_language_games",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796959310862,
+      "tag": "0009_pale_gateway",
+      "breakpoints": true
     }
   ]
 }

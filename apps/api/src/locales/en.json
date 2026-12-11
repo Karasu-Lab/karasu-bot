@@ -1,0 +1,7 @@
+{
+  "0x1101": "The requested resource was not found.",
+  "0x1102": "The request is invalid.",
+  "0x1103": "The request body could not be parsed.",
+  "0x3204": "An internal server error occurred.",
+  "0x2205": "An unexpected error occurred."
+}

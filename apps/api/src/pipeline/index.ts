@@ -1,17 +1,14 @@
 import { Elysia } from "elysia";
+import { acceptLanguageSchema, i18n } from "@/api/i18n";
 import { toEnvelope } from "@/shared/envelope";
-
-const errorBody = (code: string | number, error: unknown) => ({
-  code,
-  message: error instanceof Error ? error.message : String(error),
-});
+import { errorCodeSchema } from "@/shared/error-code";
 
 /**
  * Error pipeline runs first and turns any error into a raw body with a status.
  * Global pipeline then wraps every response, including those errors.
  */
 export const pipeline = new Elysia({ name: "pipeline" })
-  .onError({ as: "global" }, ({ code, error, set }) => {
+  .onError({ as: "global" }, ({ code, error, request, set }) => {
     if (code === "NOT_FOUND") set.status = 404;
     else if (code === "VALIDATION") set.status = 422;
     else if (code === "PARSE") set.status = 400;
@@ -20,7 +17,16 @@ export const pipeline = new Elysia({ name: "pipeline" })
 
     console.error(error);
 
-    return errorBody(code, error);
+    const errorCode = errorCodeSchema.parse(String(code));
+
+    return {
+      code: errorCode,
+      message: i18n.t(errorCode, {
+        lng: acceptLanguageSchema.parse(
+          request.headers.get("accept-language") ?? "",
+        ),
+      }),
+    };
   })
   .mapResponse({ as: "global" }, ({ response, set }) => {
     if (response instanceof Response) return response;

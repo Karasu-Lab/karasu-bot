@@ -10,6 +10,7 @@
     "@karasu-lab/discord-shared": "workspace:*",
     "discord.js": "^14.28.1",
     "dotenv": "^18.0.10",
+    "i18next": "^27.2.11",
     "zod": "^4.6.7"
   }
 }

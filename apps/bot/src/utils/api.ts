@@ -9,13 +9,25 @@ import {
   gamesResponseSchema,
   playtimeRankingResponseSchema,
 } from "@/shared/game-record";
+import { type UserConfig, userConfigSchema } from "@/shared/user-config";
 import { loadBotEnv } from "@/bot/env";
+import { languageStorage } from "@/bot/i18n";
 
 async function getApi<T extends z.ZodType>(
   path: string,
   schema: T,
+  init: { method?: string; body?: unknown } = {},
 ): Promise<z.infer<T>> {
-  const response = await fetch(new URL(path, loadBotEnv().API_URL));
+  const language = languageStorage.getStore();
+
+  const response = await fetch(new URL(path, loadBotEnv().API_URL), {
+    method: init.method,
+    headers: {
+      ...(language && { "accept-language": language }),
+      ...(init.body !== undefined && { "content-type": "application/json" }),
+    },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
 
   if (!response.ok) {
     throw new Error(`API responded with ${response.status}`);
@@ -23,6 +35,24 @@ async function getApi<T extends z.ZodType>(
 
   const envelope = envelopeSchema.parse(await response.json());
   return schema.parse(envelope.data);
+}
+
+export function getUserConfig(userId: string): Promise<UserConfig> {
+  return getApi(
+    `/api/v1/users/${encodeURIComponent(userId)}/config`,
+    userConfigSchema(),
+  );
+}
+
+export function putUserConfig(
+  userId: string,
+  config: UserConfig,
+): Promise<UserConfig> {
+  return getApi(
+    `/api/v1/users/${encodeURIComponent(userId)}/config`,
+    userConfigSchema(),
+    { method: "PUT", body: config },
+  );
 }
 
 export function getGames(
