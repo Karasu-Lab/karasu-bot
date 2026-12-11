@@ -61,21 +61,24 @@ export function gameActivityEventsRoute() {
               .limit(1)
           : [];
 
-      await db.insert(gameActivityEvents).values({
-        userId: body.userId,
-        gameId: game.id,
-        eventType: body.eventType,
-        createdAt: now,
-      });
+      const [event] = await db
+        .insert(gameActivityEvents)
+        .values({
+          userId: body.userId,
+          gameId: game.id,
+          eventType: body.eventType,
+          createdAt: now,
+        })
+        .returning();
 
       if (previous?.eventType === GameActivityEventType.START) {
         await db.insert(gamePlayRecords).values({
           gameId: game.id,
           userId: body.userId,
           playSeconds: Math.floor(
-            (now.getTime() - previous.createdAt.getTime()) / 1000,
+            (event.createdAt.getTime() - previous.createdAt.getTime()) / 1000,
           ),
-          createdAt: now,
+          createdAt: event.createdAt,
         });
       }
 
