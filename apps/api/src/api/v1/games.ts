@@ -4,14 +4,18 @@ import { Elysia } from "elysia";
 import { z } from "zod";
 import { db } from "@/api/db/client";
 import { gameActivityEvents, gameMetadatas, games } from "@/api/db/schema";
+import { acceptLanguageSchema } from "@/api/i18n";
 import { gamesResponseSchema } from "@/shared/game-record";
 import { languageSchema } from "@/shared/language";
 
 export function gamesRoute() {
   return new Elysia().get(
     "/games",
-    async ({ query }) => {
+    async ({ query, request }) => {
       const primary = languageSchema().parse(undefined);
+      const preferred = acceptLanguageSchema.parse(
+        request.headers.get("accept-language") ?? "",
+      );
       const fallback = alias(gameMetadatas, "fallback");
 
       const found = await db
@@ -53,6 +57,7 @@ export function gamesRoute() {
           ),
         )
         .orderBy(
+          sql`${gameMetadatas.language} = ${preferred} desc`,
           sql`${gameMetadatas.language} = ${primary} desc`,
           gameMetadatas.title,
         );

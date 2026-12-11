@@ -44,7 +44,7 @@ export default class GameRecordCommand implements ICommand {
     const embed = new EmbedBuilder()
       .setTitle(
         t("commands.gameRecord.rankingTitle", {
-          title: game.fallback?.title ?? game.title,
+          title: game.title,
         }),
       )
       .setDescription(
@@ -102,7 +102,7 @@ export default class GameRecordCommand implements ICommand {
     } else {
       embed.addFields(
         items.map(({ game, ranking }) => ({
-          name: game.fallback?.title ?? game.title,
+          name: game.title,
           value: ranking,
         })),
       );

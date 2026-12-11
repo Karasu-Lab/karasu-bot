@@ -25,7 +25,7 @@ export default class GamesCommand implements ICommand {
       .setDescription(
         games
           .slice(0, limit)
-          .map((game) => `- ${game.fallback?.title ?? game.title}`)
+          .map((game) => `- ${game.title}`)
           .join("\n") || t("commands.games.empty"),
       )
       .setFooter({ text: t("commands.games.count", { count: games.length }) });
