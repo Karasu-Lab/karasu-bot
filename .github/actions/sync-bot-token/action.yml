@@ -18,6 +18,14 @@ inputs:
     description: Wrangler environment (preview or production) selecting the D1 database
     required: false
     default: ""
+  guild-id:
+    description: ID of the Discord guild dedicated to this deployment
+    required: false
+    default: ""
+  launch-log-channel-id:
+    description: ID of the channel that receives the launch log
+    required: false
+    default: ""
   deploy-host:
     required: true
   deploy-token:
@@ -34,20 +42,30 @@ runs:
         CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
         CLOUDFLARE_ENV: ${{ inputs.cloudflare-env }}
+        GUILD_ID: ${{ inputs.guild-id }}
+        LAUNCH_LOG_CHANNEL_ID: ${{ inputs.launch-log-channel-id }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         DEPLOY_HOST: ${{ inputs.deploy-host }}
         DEPLOY_TOKEN: ${{ inputs.deploy-token }}
         RESOURCE_UUID: ${{ inputs.resource-uuid }}
       run: |
+        SHA="${PR_HEAD_SHA:-$GITHUB_SHA}"
         payload="$(jq -n \
           --arg bot "${BOT_TOKEN}" \
           --arg cf_token "${CLOUDFLARE_API_TOKEN}" \
           --arg cf_account "${CLOUDFLARE_ACCOUNT_ID}" \
           --arg cf_env "${CLOUDFLARE_ENV}" \
+          --arg guild "${GUILD_ID}" \
+          --arg channel "${LAUNCH_LOG_CHANNEL_ID}" \
+          --arg commit "${SHA::7}" \
           '{data: ([
             {key: "BOT_TOKEN", value: $bot},
             {key: "CLOUDFLARE_API_TOKEN", value: $cf_token},
             {key: "CLOUDFLARE_ACCOUNT_ID", value: $cf_account},
-            {key: "CLOUDFLARE_ENV", value: $cf_env}
+            {key: "CLOUDFLARE_ENV", value: $cf_env},
+            {key: "GUILD_ID", value: $guild},
+            {key: "LAUNCH_LOG_CHANNEL_ID", value: $channel},
+            {key: "COMMIT_HASH", value: $commit}
           ] | map(select(.value != "") | . + {is_runtime: true, is_buildtime: false}))}')"
         if [ "$(jq '.data | length' <<<"${payload}")" -eq 0 ]; then
           exit 0

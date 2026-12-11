@@ -68,6 +68,7 @@ jobs:
 
   repository:
     runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -77,6 +78,8 @@ jobs:
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           cloudflare-env: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+          guild-id: ${{ vars.GUILD_ID }}
+          launch-log-channel-id: ${{ vars.LAUNCH_LOG_CHANNEL_ID }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
           deploy-token: ${{ secrets.DEPLOY_TOKEN }}
           resource-uuid: ${{ env.TARGET_UUID }}
@@ -94,6 +97,8 @@ jobs:
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           cloudflare-env: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+          guild-id: ${{ vars.GUILD_ID }}
+          launch-log-channel-id: ${{ vars.LAUNCH_LOG_CHANNEL_ID }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
           deploy-token: ${{ secrets.DEPLOY_TOKEN }}
           resource-uuid: ${{ env.TARGET_UUID }}
@@ -112,6 +117,8 @@ jobs:
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           cloudflare-env: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+          guild-id: ${{ vars.GUILD_ID }}
+          launch-log-channel-id: ${{ vars.LAUNCH_LOG_CHANNEL_ID }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
           deploy-token: ${{ secrets.DEPLOY_TOKEN }}
           resource-uuid: ${{ env.TARGET_UUID }}

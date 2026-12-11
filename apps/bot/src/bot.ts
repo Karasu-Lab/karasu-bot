@@ -3,6 +3,7 @@ import { Client, Events, GatewayIntentBits } from "discord.js";
 import { CommandRegistry } from "@/bot/command_registry";
 import { loadBotEnv } from "@/bot/env";
 import { EventRegistry } from "@/bot/event_registry";
+import { sendLaunchLog } from "@/bot/launch_log";
 
 const botEnv = loadBotEnv();
 
@@ -22,6 +23,7 @@ client.once(Events.ClientReady, async (ready) => {
   await eventRegistry.load();
   await registry.load();
   await registry.register(botEnv.BOT_TOKEN, ready.application.id);
+  await sendLaunchLog(client, botEnv);
 });
 
 createServer((_req, res) => {
