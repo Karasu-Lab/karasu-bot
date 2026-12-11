@@ -16,6 +16,7 @@ export function gameSchema() {
 
 export function gameActivityEventSchema() {
   return z.object({
+    id: z.string().min(1),
     userId: z.string().min(1),
     gameId: z.string().min(1),
     eventType: z.enum(GameActivityEventType),
