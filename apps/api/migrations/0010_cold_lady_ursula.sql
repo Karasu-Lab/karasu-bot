@@ -1,4 +1,4 @@
-CREATE TABLE `user_config` (
+CREATE TABLE IF NOT EXISTS `user_config` (
 	`id` text PRIMARY KEY NOT NULL,
 	`user_id` text NOT NULL,
 	`language` text NOT NULL,
@@ -6,4 +6,4 @@ CREATE TABLE `user_config` (
 	`updated_at` integer NOT NULL
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `user_config_user_id_unique` ON `user_config` (`user_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `user_config_user_id_unique` ON `user_config` (`user_id`);
