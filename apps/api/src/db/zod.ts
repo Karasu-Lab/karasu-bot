@@ -23,7 +23,18 @@ export function gameActivityEventSchema() {
   });
 }
 
+export function gamePlayRecordSchema() {
+  return z.object({
+    id: z.string().min(1),
+    gameId: z.string().min(1),
+    userId: z.string().min(1),
+    playSeconds: z.number().int().nonnegative(),
+    createdAt: z.date(),
+  });
+}
+
 export type Game = z.infer<ReturnType<typeof gameSchema>>;
+export type GamePlayRecord = z.infer<ReturnType<typeof gamePlayRecordSchema>>;
 export type GameActivityEvent = z.infer<
   ReturnType<typeof gameActivityEventSchema>
 >;

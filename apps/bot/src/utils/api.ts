@@ -29,16 +29,31 @@ export function getGames(): Promise<GameSummary[]> {
   return getApi("/api/v1/games", gamesResponseSchema());
 }
 
+function formatPlaytime(seconds: number): string {
+  const totalMinutes = Math.floor(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+}
+
 export async function getPlaytimeRanking(
   gameId: string,
   limit?: number,
 ): Promise<string> {
   const path = `/api/v1/games/${encodeURIComponent(gameId)}/playtime-ranking`;
-  const { message } = await getApi(
+  const ranking = await getApi(
     limit === undefined ? path : `${path}?limit=${limit}`,
     playtimeRankingResponseSchema(),
   );
-  return message;
+
+  return (
+    ranking
+      .map(
+        (entry, index) =>
+          `${index + 1}. <@${entry.userId}> - ${formatPlaytime(entry.totalSeconds)}`,
+      )
+      .join("\n") || "No playtime recorded yet."
+  );
 }
 
 export async function postGameActivityEvent(

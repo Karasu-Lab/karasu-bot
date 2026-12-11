@@ -15,6 +15,13 @@
       "when": 1796868147492,
       "tag": "0001_brainy_young_avengers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796949020597,
+      "tag": "0002_right_synch",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,11 @@
+import { desc, eq } from "drizzle-orm";
 import { Elysia } from "elysia";
 import { db } from "@/api/db/client";
-import { gameActivityEvents, games } from "@/api/db/schema";
-import { gameActivityEventRequestSchema } from "@/shared/game-activity";
+import { gameActivityEvents, gamePlayRecords, games } from "@/api/db/schema";
+import {
+  GameActivityEventType,
+  gameActivityEventRequestSchema,
+} from "@/shared/game-activity";
 
 export function gameActivityEventsRoute() {
   return new Elysia().post(
@@ -30,12 +34,38 @@ export function gameActivityEventsRoute() {
         })
         .returning({ id: games.id });
 
+      const [previous] =
+        body.eventType === GameActivityEventType.END
+          ? await db
+              .select()
+              .from(gameActivityEvents)
+              .where(eq(gameActivityEvents.userId, body.userId))
+              .orderBy(desc(gameActivityEvents.createdAt))
+              .limit(1)
+          : [];
+
       await db.insert(gameActivityEvents).values({
         userId: body.userId,
         gameId: game.id,
         eventType: body.eventType,
         createdAt: now,
       });
+
+      // Only a START immediately followed by an END of the same user and game
+      // forms a play record; an END without its START is ignored.
+      if (
+        previous?.eventType === GameActivityEventType.START &&
+        previous.gameId === game.id
+      ) {
+        await db.insert(gamePlayRecords).values({
+          gameId: game.id,
+          userId: body.userId,
+          playSeconds: Math.floor(
+            (now.getTime() - previous.createdAt.getTime()) / 1000,
+          ),
+          createdAt: now,
+        });
+      }
 
       set.status = 201;
       return {
