@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { Elysia } from "elysia";
 import { db } from "@/api/db/client";
 import { gameActivityEvents, gamePlayRecords, games } from "@/api/db/schema";
@@ -39,7 +39,12 @@ export function gameActivityEventsRoute() {
           ? await db
               .select()
               .from(gameActivityEvents)
-              .where(eq(gameActivityEvents.userId, body.userId))
+              .where(
+                and(
+                  eq(gameActivityEvents.userId, body.userId),
+                  eq(gameActivityEvents.gameId, game.id),
+                ),
+              )
               .orderBy(desc(gameActivityEvents.createdAt))
               .limit(1)
           : [];
@@ -51,12 +56,7 @@ export function gameActivityEventsRoute() {
         createdAt: now,
       });
 
-      // Only a START immediately followed by an END of the same user and game
-      // forms a play record; an END without its START is ignored.
-      if (
-        previous?.eventType === GameActivityEventType.START &&
-        previous.gameId === game.id
-      ) {
+      if (previous?.eventType === GameActivityEventType.START) {
         await db.insert(gamePlayRecords).values({
           gameId: game.id,
           userId: body.userId,
