@@ -1,12 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
 import { relations } from "drizzle-orm";
-import {
-  integer,
-  primaryKey,
-  sqliteTable,
-  text,
-  unique,
-} from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 import { GameActivityEventType } from "@/shared/game-activity";
 import { type Language, languageSchema } from "@/shared/language";
 
@@ -58,22 +52,19 @@ export const gameMetadatasRelations = relations(gameMetadatas, ({ one }) => ({
   }),
 }));
 
-export const gameActivityEvents = sqliteTable(
-  "game_activity_events",
-  {
-    userId: text("user_id").notNull(),
-    gameId: text("game_id")
-      .notNull()
-      .references(() => games.id),
-    eventType: text("event_type", {
-      enum: [GameActivityEventType.START, GameActivityEventType.END],
-    }).notNull(),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
-      .notNull()
-      .$defaultFn(() => new Date()),
-  },
-  (table) => [primaryKey({ columns: [table.userId, table.createdAt] })],
-);
+export const gameActivityEvents = sqliteTable("game_activity_events", {
+  id: text("id").primaryKey().$defaultFn(createId),
+  userId: text("user_id").notNull(),
+  gameId: text("game_id")
+    .notNull()
+    .references(() => games.id),
+  eventType: text("event_type", {
+    enum: [GameActivityEventType.START, GameActivityEventType.END],
+  }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
 
 export const activityLogs = sqliteTable("activity_log", {
   id: text("id").primaryKey().$defaultFn(createId),
