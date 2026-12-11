@@ -11,10 +11,22 @@ const tokenSchema = z.object({
 
 const gamesSchema = z.array(
   z.object({
+    name: z.string(),
     summary: z.string().optional(),
     cover: z.object({ image_id: z.string().min(1) }).optional(),
+    alternative_names: z.array(z.object({ name: z.string() })).default([]),
+    game_localizations: z.array(z.object({ name: z.string() })).default([]),
   }),
 );
+
+const searchTermSchema = z
+  .string()
+  .min(1)
+  .transform((term) => term.replaceAll("\\", "\\\\").replaceAll('"', '\\"'));
+
+const comparableNameSchema = z
+  .string()
+  .transform((name) => name.normalize("NFKC").toLowerCase());
 
 export interface GameMetadata {
   iconUrl: string | null;
@@ -58,13 +70,22 @@ export async function fetchGameMetadata(
       "client-id": clientId,
       authorization: `Bearer ${await getToken(clientId, clientSecret)}`,
     },
-    body: `search "${title.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"; fields summary,cover.image_id; limit 1;`,
+    body: `search "${searchTermSchema.parse(title)}"; fields name,summary,cover.image_id,alternative_names.name,game_localizations.name; limit 20;`,
   });
   if (!response.ok) {
     throw new Error(`IGDB responded with ${response.status}`);
   }
 
-  const [game] = gamesSchema.parse(await response.json());
+  const wanted = comparableNameSchema.parse(title);
+  const game = gamesSchema
+    .parse(await response.json())
+    .find((candidate) =>
+      [
+        candidate.name,
+        ...candidate.alternative_names.map(({ name }) => name),
+        ...candidate.game_localizations.map(({ name }) => name),
+      ].some((name) => comparableNameSchema.parse(name) === wanted),
+    );
   if (!game) return null;
 
   return {
