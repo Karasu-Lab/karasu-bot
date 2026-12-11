@@ -51,14 +51,17 @@ export function gamesRoute() {
           gameMetadatas.title,
         );
 
-      return [...new Map(found.map((row) => [row.id, row])).values()].map(
-        ({ fallbackLanguage, fallbackTitle, ...game }) => ({
-          ...game,
-          fallback:
-            fallbackLanguage && fallbackTitle
-              ? { language: fallbackLanguage, title: fallbackTitle }
-              : null,
-        }),
+      return Object.values(Object.groupBy(found, (row) => row.id)).flatMap(
+        (rows = []) =>
+          rows
+            .slice(0, 1)
+            .map(({ fallbackLanguage, fallbackTitle, ...game }) => ({
+              ...game,
+              fallback:
+                fallbackLanguage && fallbackTitle
+                  ? { language: fallbackLanguage, title: fallbackTitle }
+                  : null,
+            })),
       );
     },
     {
