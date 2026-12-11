@@ -1,9 +1,9 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, exists, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { Elysia } from "elysia";
 import { z } from "zod";
 import { db } from "@/api/db/client";
-import { gameMetadatas, games } from "@/api/db/schema";
+import { gameActivityEvents, gameMetadatas, games } from "@/api/db/schema";
 import { gamesResponseSchema } from "@/shared/game-record";
 import { languageSchema } from "@/shared/language";
 
@@ -38,6 +38,12 @@ export function gamesRoute() {
         .where(
           and(
             isNull(games.deletedAt),
+            exists(
+              db
+                .select({ one: sql`1` })
+                .from(gameActivityEvents)
+                .where(eq(gameActivityEvents.gameId, games.id)),
+            ),
             query.id === undefined ? undefined : eq(games.id, query.id),
             query.name === undefined
               ? undefined
