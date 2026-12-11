@@ -29,6 +29,34 @@
       "when": 1796950264839,
       "tag": "0003_true_colleen_wing",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796956877200,
+      "tag": "0004_cute_carnage",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796956887849,
+      "tag": "0005_petite_hiroim",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796957507545,
+      "tag": "0006_third_phalanx",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796957580768,
+      "tag": "0007_abnormal_black_widow",
+      "breakpoints": true
     }
   ]
 }

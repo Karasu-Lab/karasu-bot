@@ -25,8 +25,14 @@ async function getApi<T extends z.ZodType>(
   return schema.parse(envelope.data);
 }
 
-export function getGames(): Promise<GameSummary[]> {
-  return getApi("/api/v1/games", gamesResponseSchema());
+export function getGames(
+  filter: { id?: string; name?: string; match?: "exact" | "partial" } = {},
+): Promise<GameSummary[]> {
+  const url = new URL("/api/v1/games", "http://localhost");
+  for (const [key, value] of Object.entries(filter)) {
+    if (value !== undefined) url.searchParams.set(key, value);
+  }
+  return getApi(`${url.pathname}${url.search}`, gamesResponseSchema());
 }
 
 function formatPlaytime(seconds: number): string {

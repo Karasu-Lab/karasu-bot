@@ -1,24 +1,32 @@
-import { isNull, or } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { Elysia } from "elysia";
 import { db } from "@/api/db/client";
-import { games } from "@/api/db/schema";
-import { fillMissingMetadata } from "@/api/igdb";
+import { gameMetadatas, games } from "@/api/db/schema";
+import { syncGameMetadata } from "@/api/igdb";
+import { languageSchema } from "@/shared/language";
 
 export function gamesMetadataRoute() {
   return new Elysia().put("/games/metadata", async () => {
     const missing = await db
       .select({
         id: games.id,
-        title: games.title,
-        iconUrl: games.iconUrl,
-        description: games.description,
+        title: gameMetadatas.title,
       })
       .from(games)
-      .where(or(isNull(games.iconUrl), isNull(games.description)));
+      .innerJoin(
+        gameMetadatas,
+        and(
+          eq(gameMetadatas.gameId, games.id),
+          eq(gameMetadatas.language, languageSchema().parse(undefined)),
+        ),
+      )
+      .where(
+        or(isNull(gameMetadatas.iconUrl), isNull(gameMetadatas.description)),
+      );
 
     const updated: string[] = [];
     for (const game of missing) {
-      if (await fillMissingMetadata(game)) updated.push(game.id);
+      if (await syncGameMetadata(game, game.title)) updated.push(game.id);
     }
 
     return { checked: missing.length, updated };
