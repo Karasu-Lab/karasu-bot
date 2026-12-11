@@ -42,6 +42,35 @@ stop_d1() {
   rm -f "$state/d1.pid"
 }
 
+parent_of() {
+  ps -o ppid= -p "$1" 2>/dev/null | tr -d ' ' || true
+}
+
+command_of() {
+  ps -o comm= -p "$1" 2>/dev/null || true
+}
+
+# direnv runs inside a subshell of the user's shell that exits right away, so
+# the long-lived client is the outermost shell above that direnv process.
+resolve_direnv_client() {
+  local pid="$1"
+
+  while [ -n "$pid" ] && [ "$pid" -gt 1 ] && [ "$(command_of "$pid")" != direnv ]; do
+    pid="$(parent_of "$pid")"
+  done
+  [ -n "$pid" ] && [ "$pid" -gt 1 ] || return 1
+
+  pid="$(parent_of "$pid")"
+  local shell parent
+  shell="$(command_of "$pid")"
+  while parent="$(parent_of "$pid")" && [ -n "$parent" ] &&
+    [ "$(command_of "$parent")" = "$shell" ]; do
+    pid="$parent"
+  done
+
+  echo "$pid"
+}
+
 watch() {
   exec 9>"$state/watch.lock"
   flock -n 9 || exit 0
@@ -71,6 +100,9 @@ case "${1:-}" in
     touch "$clients/${2:?pid required}"
     setsid nohup "${BASH_SOURCE[0]}" watch >/dev/null 2>&1 &
     ;;
+  register-direnv)
+    "${BASH_SOURCE[0]}" register "$(resolve_direnv_client "${2:?pid required}")"
+    ;;
   watch)
     watch
     ;;
@@ -79,7 +111,7 @@ case "${1:-}" in
     stop_d1
     ;;
   *)
-    echo "usage: d1-local {register <pid>|stop}" >&2
+    echo "usage: d1-local {register <pid>|register-direnv <pid>|stop}" >&2
     exit 1
     ;;
 esac
