@@ -4,10 +4,11 @@ import { db } from "@/api/db/client";
 import {
   activityLogs,
   gameActivityEvents,
+  gameMetadatas,
   gamePlayRecords,
   games,
 } from "@/api/db/schema";
-import { fillMissingMetadata } from "@/api/igdb";
+import { syncGameMetadata } from "@/api/igdb";
 import {
   GameActivityEventType,
   gameActivityEventRequestSchema,
@@ -25,25 +26,27 @@ export function gameActivityEventsRoute() {
         .insert(games)
         .values({
           discordGameId: body.discordGameId,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: games.discordGameId,
+          set: { updatedAt: now },
+        })
+        .returning({ id: games.id });
+
+      await db
+        .insert(gameMetadatas)
+        .values({
+          gameId: game.id,
           title: body.title,
           iconUrl: body.iconUrl ?? null,
           description: body.description ?? null,
           createdAt: now,
           updatedAt: now,
         })
-        .onConflictDoUpdate({
-          target: games.discordGameId,
-          set: {
-            title: body.title,
-            ...(body.iconUrl != null && { iconUrl: body.iconUrl }),
-            ...(body.description != null && { description: body.description }),
-            updatedAt: now,
-          },
-        })
-        .returning({
-          id: games.id,
-          iconUrl: games.iconUrl,
-          description: games.description,
+        .onConflictDoNothing({
+          target: [gameMetadatas.gameId, gameMetadatas.language],
         });
 
       const [previous] =
@@ -61,25 +64,28 @@ export function gameActivityEventsRoute() {
               .limit(1)
           : [];
 
-      await db.insert(gameActivityEvents).values({
-        userId: body.userId,
-        gameId: game.id,
-        eventType: body.eventType,
-        createdAt: now,
-      });
+      const [event] = await db
+        .insert(gameActivityEvents)
+        .values({
+          userId: body.userId,
+          gameId: game.id,
+          eventType: body.eventType,
+          createdAt: now,
+        })
+        .returning();
 
       if (previous?.eventType === GameActivityEventType.START) {
         await db.insert(gamePlayRecords).values({
           gameId: game.id,
           userId: body.userId,
           playSeconds: Math.floor(
-            (now.getTime() - previous.createdAt.getTime()) / 1000,
+            (event.createdAt.getTime() - previous.createdAt.getTime()) / 1000,
           ),
-          createdAt: now,
+          createdAt: event.createdAt,
         });
       }
 
-      await fillMissingMetadata({ ...game, title: body.title });
+      await syncGameMetadata(game, body.title);
 
       set.status = 201;
       return {

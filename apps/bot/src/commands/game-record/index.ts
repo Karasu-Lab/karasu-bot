@@ -1,5 +1,4 @@
 import {
-  ApplicationCommandOptionType,
   type BaseMessageOptions,
   type ButtonInteraction,
   type ChatInputCommandInteraction,
@@ -10,34 +9,29 @@ import {
   paginationButtons,
   parsePaginationId,
 } from "@/bot/api/pagination";
-import type { ICommand } from "@/bot/types/command";
+import type { GameFilterResult, ICommand } from "@/bot/types/command";
 import type { CommandContext } from "@/bot/types/context";
 import { getGames, getPlaytimeRanking } from "@/bot/utils/api";
+import { gameFilter, gameFilterOptions } from "@/bot/utils/game_filter";
 import { integerOption, limitSchema } from "@/bot/utils/limit";
 
 export default class GameRecordCommand implements ICommand {
   description = "Shows the playtime ranking of a game";
   options = [
-    {
-      name: "gamename",
-      description: "The name of the game",
-      type: ApplicationCommandOptionType.String as const,
-      required: false as const,
-    },
+    ...gameFilterOptions,
     integerOption("limit", "The number of ranking entries per game"),
     integerOption("pagesize", "The number of games per page"),
   ];
 
+  @gameFilter({ required: false, partial: true })
   async exec(
     _context: CommandContext,
     interaction: ChatInputCommandInteraction,
+    { games, filtered }: GameFilterResult,
   ): Promise<void> {
-    await interaction.deferReply();
-
     const limit = interaction.options.getInteger("limit") ?? undefined;
-    const name = interaction.options.getString("gamename")?.toLowerCase();
 
-    if (name === undefined) {
+    if (!filtered) {
       const pageSize = limitSchema(5).parse(
         interaction.options.getInteger("pagesize") ?? undefined,
       );
@@ -45,25 +39,13 @@ export default class GameRecordCommand implements ICommand {
       return;
     }
 
-    const games = await getGames();
-    const game =
-      games.find((candidate) => candidate.title.toLowerCase() === name) ??
-      games.find((candidate) => candidate.title.toLowerCase().includes(name));
-
-    if (!game) {
-      await interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setTitle("Game not found")
-            .setDescription(`No recorded game matches "${name}".`),
-        ],
-      });
-      return;
-    }
-
+    const [game] = games;
     const embed = new EmbedBuilder()
-      .setTitle(`${game.title} - Playtime Ranking`)
-      .setDescription(await getPlaytimeRanking(game.id, limit));
+      .setTitle(`${game.fallback?.title ?? game.title} - Playtime Ranking`)
+      .setDescription(
+        (await getPlaytimeRanking(game.id, limit)) ||
+          "No playtime recorded yet.",
+      );
 
     if (game.iconUrl) embed.setThumbnail(game.iconUrl);
 
@@ -90,13 +72,16 @@ export default class GameRecordCommand implements ICommand {
     pageSize: number,
     limit: number | undefined,
   ): Promise<BaseMessageOptions> {
+    const games = await getGames();
+    const rankings = await Promise.all(
+      games.map((game) => getPlaytimeRanking(game.id, limit)),
+    );
     const { items, page, totalPages } = paginate(
-      await getGames(),
+      games.flatMap((game, index) =>
+        rankings[index] ? [{ game, ranking: rankings[index] }] : [],
+      ),
       requestedPage,
       pageSize,
-    );
-    const rankings = await Promise.all(
-      items.map((game) => getPlaytimeRanking(game.id, limit)),
     );
 
     const embed = new EmbedBuilder()
@@ -107,9 +92,9 @@ export default class GameRecordCommand implements ICommand {
       embed.setDescription("No games recorded yet.");
     } else {
       embed.addFields(
-        items.map((game, index) => ({
-          name: game.title,
-          value: rankings[index],
+        items.map(({ game, ranking }) => ({
+          name: game.fallback?.title ?? game.title,
+          value: ranking,
         })),
       );
     }
