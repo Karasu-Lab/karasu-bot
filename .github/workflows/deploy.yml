@@ -80,6 +80,8 @@ jobs:
           cloudflare-env: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
           guild-id: ${{ vars.GUILD_ID }}
           launch-log-channel-id: ${{ vars.LAUNCH_LOG_CHANNEL_ID }}
+          igdb-client-id: ${{ vars.IGDB_CLIENT_ID }}
+          igdb-client-secret: ${{ secrets.IGDB_CLIENT_SECRET }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
           deploy-token: ${{ secrets.DEPLOY_TOKEN }}
           resource-uuid: ${{ env.TARGET_UUID }}
@@ -99,6 +101,8 @@ jobs:
           cloudflare-env: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
           guild-id: ${{ vars.GUILD_ID }}
           launch-log-channel-id: ${{ vars.LAUNCH_LOG_CHANNEL_ID }}
+          igdb-client-id: ${{ vars.IGDB_CLIENT_ID }}
+          igdb-client-secret: ${{ secrets.IGDB_CLIENT_SECRET }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
           deploy-token: ${{ secrets.DEPLOY_TOKEN }}
           resource-uuid: ${{ env.TARGET_UUID }}
@@ -119,6 +123,8 @@ jobs:
           cloudflare-env: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
           guild-id: ${{ vars.GUILD_ID }}
           launch-log-channel-id: ${{ vars.LAUNCH_LOG_CHANNEL_ID }}
+          igdb-client-id: ${{ vars.IGDB_CLIENT_ID }}
+          igdb-client-secret: ${{ secrets.IGDB_CLIENT_SECRET }}
           deploy-host: ${{ vars.DEPLOY_HOST }}
           deploy-token: ${{ secrets.DEPLOY_TOKEN }}
           resource-uuid: ${{ env.TARGET_UUID }}

@@ -9,8 +9,6 @@ export default class GameStartEvent implements IEvent {
     context: EventContext,
     { oldPresence, newPresence }: PresenceInteraction,
   ): Promise<void> {
-    if (!oldPresence) return;
-
     const before = playingGames(oldPresence);
     for (const [id, game] of playingGames(newPresence)) {
       if (before.has(id)) continue;

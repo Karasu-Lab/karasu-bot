@@ -16,6 +16,8 @@ const apiSchema = z.object({
     .enum(["true", "false"])
     .default("true")
     .transform((value) => value === "true"),
+  IGDB_CLIENT_ID: z.string().min(1).optional(),
+  IGDB_CLIENT_SECRET: z.string().min(1).optional(),
   COMMIT_HASH: z
     .string()
     .regex(

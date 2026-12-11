@@ -1,7 +1,13 @@
 import { and, desc, eq } from "drizzle-orm";
 import { Elysia } from "elysia";
 import { db } from "@/api/db/client";
-import { gameActivityEvents, gamePlayRecords, games } from "@/api/db/schema";
+import {
+  activityLogs,
+  gameActivityEvents,
+  gamePlayRecords,
+  games,
+} from "@/api/db/schema";
+import { fillMissingMetadata } from "@/api/igdb";
 import {
   GameActivityEventType,
   gameActivityEventRequestSchema,
@@ -12,6 +18,8 @@ export function gameActivityEventsRoute() {
     "/game-activity-events",
     async ({ body, set }) => {
       const now = new Date();
+
+      await db.insert(activityLogs).values({ context: body, createdAt: now });
 
       const [game] = await db
         .insert(games)
@@ -32,7 +40,11 @@ export function gameActivityEventsRoute() {
             updatedAt: now,
           },
         })
-        .returning({ id: games.id });
+        .returning({
+          id: games.id,
+          iconUrl: games.iconUrl,
+          description: games.description,
+        });
 
       const [previous] =
         body.eventType === GameActivityEventType.END
@@ -66,6 +78,8 @@ export function gameActivityEventsRoute() {
           createdAt: now,
         });
       }
+
+      await fillMissingMetadata({ ...game, title: body.title });
 
       set.status = 201;
       return {

@@ -6,6 +6,7 @@ import { healthCheck } from "@/api/api/v1/health-check";
 import { gameActivityEventsRoute } from "@/api/api/v1/game-activity-events";
 import { gamePlaytimeRankingRoute } from "@/api/api/v1/game-playtime-ranking";
 import { gamesRoute } from "@/api/api/v1/games";
+import { gamesMetadataRoute } from "@/api/api/v1/games-metadata";
 import { version } from "@/api/api/version";
 
 new Elysia({ adapter: node() })
@@ -18,6 +19,7 @@ new Elysia({ adapter: node() })
           .use(healthCheck)
           .use(gameActivityEventsRoute())
           .use(gamesRoute())
+          .use(gamesMetadataRoute())
           .use(gamePlaytimeRankingRoute()),
       ),
   )

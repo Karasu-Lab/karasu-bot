@@ -26,6 +26,14 @@ inputs:
     description: ID of the channel that receives the launch log
     required: false
     default: ""
+  igdb-client-id:
+    description: Client ID of the IGDB (Twitch) application dedicated to this deployment
+    required: false
+    default: ""
+  igdb-client-secret:
+    description: Client secret of the IGDB (Twitch) application dedicated to this deployment
+    required: false
+    default: ""
   deploy-host:
     required: true
   deploy-token:
@@ -44,6 +52,8 @@ runs:
         CLOUDFLARE_ENV: ${{ inputs.cloudflare-env }}
         GUILD_ID: ${{ inputs.guild-id }}
         LAUNCH_LOG_CHANNEL_ID: ${{ inputs.launch-log-channel-id }}
+        IGDB_CLIENT_ID: ${{ inputs.igdb-client-id }}
+        IGDB_CLIENT_SECRET: ${{ inputs.igdb-client-secret }}
         PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         DEPLOY_HOST: ${{ inputs.deploy-host }}
         DEPLOY_TOKEN: ${{ inputs.deploy-token }}
@@ -57,6 +67,8 @@ runs:
           --arg cf_env "${CLOUDFLARE_ENV}" \
           --arg guild "${GUILD_ID}" \
           --arg channel "${LAUNCH_LOG_CHANNEL_ID}" \
+          --arg igdb_id "${IGDB_CLIENT_ID}" \
+          --arg igdb_secret "${IGDB_CLIENT_SECRET}" \
           --arg commit "${SHA::7}" \
           '{data: ([
             {key: "BOT_TOKEN", value: $bot},
@@ -65,6 +77,8 @@ runs:
             {key: "CLOUDFLARE_ENV", value: $cf_env},
             {key: "GUILD_ID", value: $guild},
             {key: "LAUNCH_LOG_CHANNEL_ID", value: $channel},
+            {key: "IGDB_CLIENT_ID", value: $igdb_id},
+            {key: "IGDB_CLIENT_SECRET", value: $igdb_secret},
             {key: "COMMIT_HASH", value: $commit}
           ] | map(select(.value != "") | . + {is_runtime: true, is_buildtime: false}))}')"
         if [ "$(jq '.data | length' <<<"${payload}")" -eq 0 ]; then
