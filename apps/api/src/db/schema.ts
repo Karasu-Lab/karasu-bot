@@ -66,6 +66,22 @@ export const gameActivityEvents = sqliteTable("game_activity_events", {
     .$defaultFn(() => new Date()),
 });
 
+export const userConfigs = sqliteTable("user_config", {
+  id: text("id").primaryKey().$defaultFn(createId),
+  userId: text("user_id").notNull().unique(),
+  language: text("language", {
+    enum: languageSchema().unwrap().options as [Language, ...Language[]],
+  })
+    .notNull()
+    .$defaultFn(() => languageSchema().parse(undefined)),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
 export const activityLogs = sqliteTable("activity_log", {
   id: text("id").primaryKey().$defaultFn(createId),
   context: text("context", { mode: "json" }).notNull(),

@@ -9,6 +9,7 @@ import {
   paginationButtons,
   parsePaginationId,
 } from "@/bot/api/pagination";
+import { t } from "@/bot/i18n";
 import type { GameFilterResult, ICommand } from "@/bot/types/command";
 import type { CommandContext } from "@/bot/types/context";
 import { getGames, getPlaytimeRanking } from "@/bot/utils/api";
@@ -16,11 +17,11 @@ import { gameFilter, gameFilterOptions } from "@/bot/utils/game_filter";
 import { integerOption, limitSchema } from "@/bot/utils/limit";
 
 export default class GameRecordCommand implements ICommand {
-  description = "Shows the playtime ranking of a game";
+  description = t("commands.gameRecord.description");
   options = [
     ...gameFilterOptions,
-    integerOption("limit", "The number of ranking entries per game"),
-    integerOption("pagesize", "The number of games per page"),
+    integerOption("limit", t("commands.gameRecord.limit")),
+    integerOption("pagesize", t("commands.gameRecord.pageSize")),
   ];
 
   @gameFilter({ required: false, partial: true })
@@ -41,10 +42,13 @@ export default class GameRecordCommand implements ICommand {
 
     const [game] = games;
     const embed = new EmbedBuilder()
-      .setTitle(`${game.fallback?.title ?? game.title} - Playtime Ranking`)
+      .setTitle(
+        t("commands.gameRecord.rankingTitle", {
+          title: game.title,
+        }),
+      )
       .setDescription(
-        (await getPlaytimeRanking(game.id, limit)) ||
-          "No playtime recorded yet.",
+        (await getPlaytimeRanking(game.id, limit)) || t("ranking.empty"),
       );
 
     if (game.iconUrl) embed.setThumbnail(game.iconUrl);
@@ -85,15 +89,20 @@ export default class GameRecordCommand implements ICommand {
     );
 
     const embed = new EmbedBuilder()
-      .setTitle("Game Records")
-      .setFooter({ text: `Page ${page + 1} / ${totalPages}` });
+      .setTitle(t("commands.gameRecord.title"))
+      .setFooter({
+        text: t("commands.gameRecord.footer", {
+          page: page + 1,
+          totalPages,
+        }),
+      });
 
     if (items.length === 0) {
-      embed.setDescription("No games recorded yet.");
+      embed.setDescription(t("commands.gameRecord.empty"));
     } else {
       embed.addFields(
         items.map(({ game, ranking }) => ({
-          name: game.fallback?.title ?? game.title,
+          name: game.title,
           value: ranking,
         })),
       );

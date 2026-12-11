@@ -4,6 +4,7 @@ import {
   EmbedBuilder,
 } from "discord.js";
 import type { GameSummary } from "@/shared/game-record";
+import { t } from "@/bot/i18n";
 import type { GameFilterResult } from "@/bot/types/command";
 import type { CommandContext } from "@/bot/types/context";
 import { getGames } from "@/bot/utils/api";
@@ -11,13 +12,13 @@ import { getGames } from "@/bot/utils/api";
 export const gameFilterOptions = [
   {
     name: "gameid",
-    description: "The ID of the game",
+    description: t("gameFilter.options.gameId"),
     type: ApplicationCommandOptionType.String as const,
     required: false as const,
   },
   {
     name: "gamename",
-    description: "The name of the game in any language",
+    description: t("gameFilter.options.gameName"),
     type: ApplicationCommandOptionType.String as const,
     required: false as const,
   },
@@ -47,8 +48,8 @@ export function gameFilter(options: { required: boolean; partial: boolean }) {
         await interaction.editReply({
           embeds: [
             new EmbedBuilder()
-              .setTitle("Game not specified")
-              .setDescription("Specify either gameid or gamename."),
+              .setTitle(t("gameFilter.notSpecified.title"))
+              .setDescription(t("gameFilter.notSpecified.description")),
           ],
         });
         return;
@@ -63,8 +64,10 @@ export function gameFilter(options: { required: boolean; partial: boolean }) {
         await interaction.editReply({
           embeds: [
             new EmbedBuilder()
-              .setTitle("Game not found")
-              .setDescription(`No recorded game matches "${id ?? name}".`),
+              .setTitle(t("gameFilter.notFound.title"))
+              .setDescription(
+                t("gameFilter.notFound.description", { query: id ?? name }),
+              ),
           ],
         });
         return;

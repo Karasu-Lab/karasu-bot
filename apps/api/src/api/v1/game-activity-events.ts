@@ -49,20 +49,26 @@ export function gameActivityEventsRoute() {
           target: [gameMetadatas.gameId, gameMetadatas.language],
         });
 
-      const [previous] =
-        body.eventType === GameActivityEventType.END
-          ? await db
-              .select()
-              .from(gameActivityEvents)
-              .where(
-                and(
-                  eq(gameActivityEvents.userId, body.userId),
-                  eq(gameActivityEvents.gameId, game.id),
-                ),
-              )
-              .orderBy(desc(gameActivityEvents.createdAt))
-              .limit(1)
-          : [];
+      const [previous] = await db
+        .select()
+        .from(gameActivityEvents)
+        .where(
+          and(
+            eq(gameActivityEvents.userId, body.userId),
+            eq(gameActivityEvents.gameId, game.id),
+          ),
+        )
+        .orderBy(desc(gameActivityEvents.createdAt))
+        .limit(1);
+
+      if (previous?.eventType === body.eventType) {
+        set.status = 200;
+        return {
+          userId: body.userId,
+          gameId: game.id,
+          eventType: body.eventType,
+        };
+      }
 
       const [event] = await db
         .insert(gameActivityEvents)

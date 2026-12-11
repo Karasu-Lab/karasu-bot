@@ -1,10 +1,11 @@
 import { type ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import { t } from "@/bot/i18n";
 import type { GameFilterResult, ICommand } from "@/bot/types/command";
 import type { CommandContext } from "@/bot/types/context";
 import { gameFilter, gameFilterOptions } from "@/bot/utils/game_filter";
 
 export default class GameInfoCommand implements ICommand {
-  description = "Shows the information of a game";
+  description = t("commands.gameInfo.description");
   options = gameFilterOptions;
 
   @gameFilter({ required: true, partial: false })
@@ -17,21 +18,26 @@ export default class GameInfoCommand implements ICommand {
 
     const embed = new EmbedBuilder()
       .setAuthor({ name: game.title, iconURL: game.iconUrl ?? undefined })
-      .setTitle("Game Info")
+      .setTitle(t("commands.gameInfo.title"))
       .addFields(
-        { name: "ID", value: game.id },
-        { name: "Language", value: game.language },
+        { name: t("commands.gameInfo.id"), value: game.id },
+        { name: t("commands.gameInfo.language"), value: game.language },
       );
 
     if (game.fallback && game.fallback.language !== game.language) {
       embed.addFields({
-        name: `Title (${game.fallback.language})`,
+        name: t("commands.gameInfo.fallbackTitle", {
+          language: game.fallback.language,
+        }),
         value: game.fallback.title,
       });
     }
 
     if (game.discordGameId) {
-      embed.addFields({ name: "Discord Game ID", value: game.discordGameId });
+      embed.addFields({
+        name: t("commands.gameInfo.discordGameId"),
+        value: game.discordGameId,
+      });
     }
     if (game.description) embed.setDescription(game.description);
 

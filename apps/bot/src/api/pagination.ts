@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { z } from "zod";
+import { t } from "@/bot/i18n";
 
 export interface Page<T> {
   items: T[];
@@ -46,12 +47,12 @@ export function paginationButtons({
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId(customId(page - 1))
-      .setLabel("Previous")
+      .setLabel(t("pagination.previous"))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(page === 0),
     new ButtonBuilder()
       .setCustomId(customId(page + 1))
-      .setLabel("Next")
+      .setLabel(t("pagination.next"))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(page >= totalPages - 1),
   );
